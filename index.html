@@ -156,6 +156,7 @@ button:active,#lang:active{transform:translateY(2px);box-shadow:0 2px 0 #3c101e,
 <svg id="pen" width="1" height="1"></svg>
 <svg id="hand" width="1" height="1" style="display:none"></svg>
 <div id="bar"><select id="lang" aria-label="Language"><option value="hing">Hinglish</option><option value="en">English</option><option value="hi">हिन्दी</option><option value="ur">اردو</option><option value="ar">العربية</option><option value="ne">नेपाली</option></select><button id="prev">←</button><span id="count"></span><button id="next">→</button>
+<button id="idx" aria-haspopup="dialog">☰ Fehrist</button>
 <button id="hl" aria-pressed="false">🖍 Highlight</button>
 <button class="sw" data-c="#ffe45c" style="background:#ffe45c" aria-label="Peela" aria-pressed="true"></button>
 <button class="sw" data-c="#a8ef8c" style="background:#a8ef8c" aria-label="Hara" aria-pressed="false"></button>
@@ -440,6 +441,37 @@ function layout(){
 }
 addEventListener('resize',()=>{if(!busy)layout()});
 layout();
+</script>
+<style>
+#toc{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:#000a}
+#toc[hidden]{display:none}
+#toc .sheet{width:100%;max-width:520px;max-height:82%;display:flex;flex-direction:column;background:#241410;color:#f7ead9;border:1px solid #c7a16b66;border-radius:18px 18px 0 0}
+#toc .top{display:flex;gap:8px;padding:14px;border-bottom:1px solid #c7a16b44}
+#tocn{flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid #c7a16b66;background:#120a08;color:#fff;font:16px Arial,sans-serif;-webkit-user-select:text;user-select:text}
+#tocl{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:4px 14px 20px}
+#tocl h3{margin:16px 0 4px;font-size:.85rem;color:#e8c27a}
+#tocl button{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #c7a16b22;border-radius:0;box-shadow:none;padding:11px 4px;font-size:.95rem}
+#tocl button span{min-width:2.2em;color:#c7a16b}
+#tocl button[aria-current=true]{background:#7c3049}
+</style>
+<div id="toc" hidden role="dialog" aria-modal="true" aria-label="Fehrist"><div class="sheet">
+<form class="top" id="tocf"><input id="tocn" type="number" inputmode="numeric" min="1" placeholder="Page number"><button>Jao</button><button type="button" id="tocx" aria-label="Band karein">✕</button></form>
+<div id="tocl"></div>
+</div></div>
+<script>
+{const t=$('toc'),list=$('tocl'),num=$('tocn'),last=pages.length-1;
+const close=()=>t.hidden=true;
+const go=i=>{if(busy)return;at=single?Math.max(i,1):i-i%2;show();close()};
+const open=()=>{if(busy)return;list.replaceChildren();let ch='',cur;
+  const add=(i,no,title)=>{const b=el('button');b.type='button';b.append(el('span','',no),title);b.onclick=()=>go(i);
+    if(i===at||(!single&&i===at+1)){b.setAttribute('aria-current','true');cur=cur||b}list.append(b)};
+  add(1,'❧',ui(2,'Cover'));add(2,'✎',ui(5,'Author ke baare mein'));
+  for(let i=3;i<=last;i++){if(pages[i].chapter!==ch){ch=pages[i].chapter;list.append(el('h3','',ch))}add(i,i-1,tr(i).title)}
+  num.max=last-1;num.value='';t.hidden=false;if(cur)cur.scrollIntoView({block:'center'})};
+$('idx').onclick=open;$('tocx').onclick=close;
+t.onclick=e=>{if(e.target===t)close()};
+t.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')close()});
+$('tocf').onsubmit=e=>{e.preventDefault();const n=parseInt(num.value,10);if(n>=1)go(Math.min(n+1,last))};}
 </script>
 <style>
 #cine{position:fixed;inset:0;z-index:100;background:#000}
